@@ -7,6 +7,7 @@ import dagshub
 import matplotlib.pyplot as plt
 import seaborn as sns
 import os
+import shutil
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import (accuracy_score, precision_score, recall_score, f1_score, confusion_matrix)
 import warnings
@@ -88,6 +89,9 @@ with mlflow.start_run(run_name="RandomForest_Diabetes_CI"):
     mlflow.log_artifact('artifacts/feature_importance.png')
 
     mlflow.sklearn.log_model(model, "model")
+    # salinan lokal untuk "mlflow models build-docker" di CI
+    shutil.rmtree("model_output", ignore_errors=True)
+    mlflow.sklearn.save_model(model, "model_output")
 
     print(f" Training selesai!")
     print(f"   Accuracy : {acc:.4f}")
