@@ -23,7 +23,7 @@ jobs:
 
       - name: Install dependencies
         run: |
-          pip install mlflow==2.19.0 pandas numpy scikit-learn matplotlib seaborn dagshub
+          pip install mlflow==2.19.0 pandas==2.1.4 numpy==1.26.2 scikit-learn==1.3.2 matplotlib==3.8.2 seaborn==0.13.0 dagshub==0.7.0
 
       - name: Train model via MLflow Project
         env:
@@ -36,6 +36,11 @@ jobs:
             -P n_estimators=200 \
             -P max_depth=10 \
             -P min_samples_split=5
+
+      - name: Copy fresh artifacts to repo root
+        run: |
+          mkdir -p artifacts
+          cp MLProject/artifacts/* artifacts/
 
       - name: Upload artifacts to GitHub
         uses: actions/upload-artifact@v4
@@ -61,14 +66,9 @@ jobs:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_PASSWORD }}
 
-      - name: Build and Push Docker Image
+      - name: Build Docker image with MLflow
         run: |
-          docker build -t rahmahidayatifitrah/diabetes-model:latest -f - . <<'EOF'
-          FROM python:3.11-slim
-          WORKDIR /app
-          RUN pip install mlflow==2.19.0 pandas numpy scikit-learn
-          COPY MLProject/ /app/
-          EXPOSE 5000
-          CMD ["python", "modelling.py"]
-          EOF
-          docker push rahmahidayatifitrah/diabetes-model:latest
+          mlflow models build-docker -m MLProject/model_output -n rahmahidayatifitrah/diabetes-model:latest
+
+      - name: Push Docker image
+        run: docker push rahmahidayatifitrah/diabetes-model:latest
