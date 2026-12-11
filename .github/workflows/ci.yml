@@ -68,7 +68,7 @@ jobs:
 
       - name: Build Docker image with MLflow
         run: |
-          mlflow models build-docker -m MLProject/model_output -n rahmahidayatifitrah/diabetes-model:latest
+          mlflow models build-docker -m MLProject/model_output -n rahmahidayatifitrah/diabetes-model:latest --env-manager local
 
       - name: Push Docker image
         run: docker push rahmahidayatifitrah/diabetes-model:latest
